@@ -9,8 +9,7 @@
 - [ ] The entry is added to `index/community.json`, kept sorted by `id`.
 - [ ] The repository is public and has a licence.
 - [ ] `bdgt-plugin.json` is on the default branch, and its `id` matches the entry.
-- [ ] Releases are tagged with the plain version (`1.0.0`) and carry `plugin.wasm`,
-      for example via the release workflow in bdgt's `plugin-template/`.
+- [ ] Releases are tagged with the plain version (`1.0.0`) and carry `plugin.wasm`.
 - [ ] The README says which exports it reads and how to get them from the bank.
 - [ ] The repository has tests, ideally with an anonymised sample export.
 

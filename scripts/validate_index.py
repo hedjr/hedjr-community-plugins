@@ -53,7 +53,7 @@ def check_id(where: str, plugin_id: object) -> None:
 def check_repo(where: str, repo: object) -> None:
     parts = repo.split("/") if isinstance(repo, str) else []
     if len(parts) != 2 or not all(REPO_PART.match(p) and p not in (".", "..") for p in parts):
-        error(f"{where}: repo {repo!r} must be a GitHub owner/repo")
+        error(f"{where}: repo {repo!r} must be a Forgejo owner/repo")
 
 
 def text_field(where: str, entry: dict, field: str) -> None:

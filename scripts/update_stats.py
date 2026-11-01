@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Rewrites index/stats.json with each listed plugin's total plugin.wasm
-release downloads, read from the GitHub API.
+release downloads, read from the Forgejo API.
 
-A repository that can't be read keeps its previous count, so a GitHub outage
-or rate limit doesn't zero anyone's numbers. Set GITHUB_TOKEN for the higher
-API rate limit.
+A repository that can't be read keeps its previous count, so a Forgejo outage
+doesn't zero anyone's numbers. FORGEJO_URL picks the server (Forgejo Actions
+sets GITHUB_SERVER_URL, which is used otherwise); FORGEJO_TOKEN is optional,
+since listed repositories are public.
 """
 
 import json
@@ -14,19 +15,25 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-API = os.environ.get("GITHUB_API_URL", "https://api.github.com")
-TOKEN = os.environ.get("GITHUB_TOKEN")
+SERVER = (
+    os.environ.get("FORGEJO_URL")
+    or os.environ.get("GITHUB_SERVER_URL")
+    or "https://forgejo.example.com"
+).rstrip("/")
+API = f"{SERVER}/api/v1"
+TOKEN = os.environ.get("FORGEJO_TOKEN")
+# Forgejo caps a page at the server's MAX_RESPONSE_ITEMS (50 by default).
+PAGE_SIZE = 50
 
 
 def releases(repo: str) -> list:
     results, page = [], 1
     while True:
         request = urllib.request.Request(
-            f"{API}/repos/{repo}/releases?per_page=100&page={page}",
+            f"{API}/repos/{repo}/releases?limit={PAGE_SIZE}&page={page}",
             headers={
-                "Accept": "application/vnd.github+json",
-                "X-GitHub-Api-Version": "2022-11-28",
-                **({"Authorization": f"Bearer {TOKEN}"} if TOKEN else {}),
+                "Accept": "application/json",
+                **({"Authorization": f"token {TOKEN}"} if TOKEN else {}),
             },
         )
         with urllib.request.urlopen(request, timeout=30) as response:

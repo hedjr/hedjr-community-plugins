@@ -10,7 +10,9 @@ permissions:
 
 jobs:
   index:
-    runs-on: ubuntu-latest
+    runs-on: docker
+    container:
+      image: node:20-bookworm
     steps:
       - uses: actions/checkout@v4
       - run: python3 scripts/validate_index.py
@@ -19,7 +21,14 @@ jobs:
     # Only pull requests add or change entries worth downloading and loading.
     if: github.event_name == 'pull_request'
     needs: index
-    runs-on: ubuntu-latest
+    runs-on: docker
+    container:
+      image: node:20-bookworm
+    env:
+      FORGEJO_URL: https://forgejo.example.com
+      # bdgt is private: a repository secret holding an access token with
+      # read:repository scope that can read jon/bdgt.
+      BDGT_READ_TOKEN: ${{ secrets.BDGT_READ_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,10 +46,18 @@ jobs:
           } >> "$GITHUB_OUTPUT"
           echo "Entries to check: ${repos:-none}"
 
+      - name: Let git and cargo read bdgt
+        if: steps.changed.outputs.repos != ''
+        run: |
+          git config --global url."https://jon:${BDGT_READ_TOKEN}@${FORGEJO_URL#https://}/".insteadOf "${FORGEJO_URL}/"
+
       - name: Find the bdgt revision
         if: steps.changed.outputs.repos != ''
         id: bdgt
-        run: echo "sha=$(git ls-remote https://github.com/jonblack/bdgt HEAD | cut -f1)" >> "$GITHUB_OUTPUT"
+        run: echo "sha=$(git ls-remote "$FORGEJO_URL/jon/bdgt" HEAD | cut -f1)" >> "$GITHUB_OUTPUT"
+
+      - uses: https://github.com/dtolnay/rust-toolchain@stable
+        if: steps.changed.outputs.repos != ''
 
       - uses: actions/cache@v4
         if: steps.changed.outputs.repos != ''
@@ -52,8 +69,10 @@ jobs:
         if: steps.changed.outputs.repos != ''
         env:
           BDGT_SHA: ${{ steps.bdgt.outputs.sha }}
+          # Use git itself, so the insteadOf credentials above apply.
+          CARGO_NET_GIT_FETCH_WITH_CLI: "true"
         run: |
-          command -v bdgt-plugin || cargo install --git https://github.com/jonblack/bdgt --rev "$BDGT_SHA" bdgt --bin bdgt-plugin --locked
+          command -v bdgt-plugin || cargo install --git "$FORGEJO_URL/jon/bdgt" --rev "$BDGT_SHA" bdgt --bin bdgt-plugin --locked
 
       - name: Check each new or changed plugin
         if: steps.changed.outputs.repos != ''
@@ -66,8 +85,8 @@ jobs:
           while read -r repo; do
             [ -z "$repo" ] && continue
             echo "::group::$repo"
-            listed_id=$(jq -r --arg repo "$repo" '.plugins[] | select(.repo == $repo) | .id' index/community.json)
-            manifest_id=$(curl -fsSL "https://raw.githubusercontent.com/$repo/HEAD/bdgt-plugin.json" | jq -r .id) || manifest_id=""
+            listed_id=$(REPO="$repo" python3 -c 'import json, os; print(next((p["id"] for p in json.load(open("index/community.json"))["plugins"] if p["repo"] == os.environ["REPO"]), ""))')
+            manifest_id=$(curl -fsSL "$FORGEJO_URL/api/v1/repos/$repo/raw/bdgt-plugin.json" | python3 -c 'import json, sys; print(json.load(sys.stdin)["id"])') || manifest_id=""
             if [ "$listed_id" != "$manifest_id" ]; then
               echo "::error::$repo: the index lists id '$listed_id' but its bdgt-plugin.json says '$manifest_id'"
               status=1

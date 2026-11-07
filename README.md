@@ -19,8 +19,8 @@ Follow bdgt's
 1. Publish at least one release with `plugin.wasm` attached.
 2. Open a pull request adding your entry to `index/community.json`, keeping
    the list sorted by `id`.
-3. CI downloads your newest release and loads it the way bdgt does. A
-   maintainer reviews your plugin once.
+3. A maintainer downloads your newest release, loads it the way bdgt does,
+   and reviews your plugin once.
 
 After it's merged, bdgt picks up new releases you tag automatically; you don't
 need another pull request.
@@ -37,4 +37,16 @@ within about six hours, with the reason shown to users.
 |---|---|---|
 | `index/community.json` | Pull requests | Listed plugins |
 | `index/removed.json` | Maintainers | Plugins turned off everywhere |
-| `index/stats.json` | The daily stats workflow | Download counts |
+| `index/stats.json` | `scripts/update-stats.sh` | Download counts |
+
+## Maintaining
+
+There is no CI; run these from a checkout of `main`:
+
+```sh
+scripts/check-pr.sh <number>   # validate a PR and load each new or changed plugin
+scripts/update-stats.sh        # refresh download counts, commit and push if changed
+```
+
+`check-pr.sh` needs `bdgt-plugin` on your PATH, or a bdgt checkout at `../bdgt`
+(override with `BDGT_DIR`) to build it from. Both need `python3`.

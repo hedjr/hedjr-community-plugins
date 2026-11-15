@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Check a pull request the way bdgt servers will see it: validate the PR's
+# Check a pull request the way hedjr servers will see it: validate the PR's
 # index/ files, then download and load each new or changed plugin with
-# `bdgt-plugin check-repo`.
+# `hedjr-plugin check-repo`.
 #
 # Only the PR's index/ files are used. The checks run this checkout's own
 # scripts, so a PR that edits scripts/ can't change what gets checked; files
@@ -9,13 +9,13 @@
 #
 # Usage: scripts/check-pr.sh <pr-number>
 #
-# Uses bdgt-plugin from PATH, or builds it from the bdgt checkout in
-# BDGT_DIR (default: ../bdgt). FORGEJO_URL overrides the server.
+# Uses hedjr-plugin from PATH, or builds it from the hedjr checkout in
+# HEDJR_DIR (default: ../hedjr). FORGEJO_URL overrides the server.
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 FORGEJO_URL="${FORGEJO_URL:-https://forgejo.example.com}"
-BDGT_DIR="${BDGT_DIR:-$REPO_DIR/../bdgt}"
+HEDJR_DIR="${HEDJR_DIR:-$REPO_DIR/../hedjr}"
 
 [[ "${1:-}" =~ ^[0-9]+$ ]] || { echo "Usage: $0 <pr-number>" >&2; exit 2; }
 PR="$1"
@@ -51,24 +51,24 @@ if [[ -z "$repos" ]]; then
 	exit 0
 fi
 
-if command -v bdgt-plugin >/dev/null 2>&1; then
-	BDGT_PLUGIN="bdgt-plugin"
+if command -v hedjr-plugin >/dev/null 2>&1; then
+	HEDJR_PLUGIN="hedjr-plugin"
 else
-	echo "==> Building bdgt-plugin from $BDGT_DIR"
-	cargo build --quiet --release --manifest-path "$BDGT_DIR/Cargo.toml" -p bdgt --bin bdgt-plugin
-	BDGT_PLUGIN="${CARGO_TARGET_DIR:-$BDGT_DIR/target}/release/bdgt-plugin"
+	echo "==> Building hedjr-plugin from $HEDJR_DIR"
+	cargo build --quiet --release --manifest-path "$HEDJR_DIR/Cargo.toml" -p hedjr --bin hedjr-plugin
+	HEDJR_PLUGIN="${CARGO_TARGET_DIR:-$HEDJR_DIR/target}/release/hedjr-plugin"
 fi
 
 status=0
 while read -r repo; do
 	echo "==> $repo"
 	listed_id="$(REPO="$repo" python3 -c 'import json, os, sys; print(next((p["id"] for p in json.load(open(sys.argv[1]))["plugins"] if p["repo"] == os.environ["REPO"]), ""))' "$WORK/pr/index/community.json")"
-	manifest_id="$(curl -fsSL "$FORGEJO_URL/api/v1/repos/$repo/raw/bdgt-plugin.json" |
+	manifest_id="$(curl -fsSL "$FORGEJO_URL/api/v1/repos/$repo/raw/hedjr-plugin.json" |
 		python3 -c 'import json, sys; print(json.load(sys.stdin)["id"])')" || manifest_id=""
 	if [[ "$listed_id" != "$manifest_id" ]]; then
-		echo "FAIL: the index lists id '$listed_id' but bdgt-plugin.json says '$manifest_id'" >&2
+		echo "FAIL: the index lists id '$listed_id' but hedjr-plugin.json says '$manifest_id'" >&2
 		status=1
-	elif ! "$BDGT_PLUGIN" check-repo "$repo"; then
+	elif ! "$HEDJR_PLUGIN" check-repo "$repo"; then
 		echo "FAIL: $repo failed validation" >&2
 		status=1
 	fi

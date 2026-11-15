@@ -1,6 +1,6 @@
-# bdgt-plugins
+# hedjr-plugins
 
-The community plugin index for [bdgt](https://hedjr.com). bdgt
+The community plugin index for [hedjr](https://hedjr.com). hedjr
 reads the files in [`index/`](index) to list plugins under Settings → Plugins →
 Community, show their download counts, and turn off plugins that have been
 removed.
@@ -11,7 +11,7 @@ publishes `plugin.wasm` in its releases.
 
 ## Writing a plugin
 
-Follow bdgt's
+Follow hedjr's
 [Writing a plugin](https://hedjr.com/docs/writing-plugins.html).
 
 ## Listing your plugin
@@ -19,16 +19,16 @@ Follow bdgt's
 1. Publish at least one release with `plugin.wasm` attached.
 2. Open a pull request adding your entry to `index/community.json`, keeping
    the list sorted by `id`.
-3. A maintainer downloads your newest release, loads it the way bdgt does,
+3. A maintainer downloads your newest release, loads it the way hedjr does,
    and reviews your plugin once.
 
-After it's merged, bdgt picks up new releases you tag automatically; you don't
+After it's merged, hedjr picks up new releases you tag automatically; you don't
 need another pull request.
 
 ## Reporting a plugin
 
 [Open an issue](../../issues/new?template=remove-plugin.md). Plugins that are
-removed go into `index/removed.json` and are turned off on every bdgt server
+removed go into `index/removed.json` and are turned off on every hedjr server
 within about six hours, with the reason shown to users.
 
 ## Files
@@ -48,5 +48,5 @@ scripts/check-pr.sh <number>   # validate a PR and load each new or changed plug
 scripts/update-stats.sh        # refresh download counts, commit and push if changed
 ```
 
-`check-pr.sh` needs `bdgt-plugin` on your PATH, or a bdgt checkout at `../bdgt`
-(override with `BDGT_DIR`) to build it from. Both need `python3`.
+`check-pr.sh` needs `hedjr-plugin` on your PATH, or a hedjr checkout at `../hedjr`
+(override with `HEDJR_DIR`) to build it from. Both need `python3`.

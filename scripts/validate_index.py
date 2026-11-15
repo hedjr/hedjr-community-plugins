@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks index/*.json against the rules bdgt servers apply.
+"""Checks index/*.json against the rules hedjr servers apply.
 
 Run from the repository root: python3 scripts/validate_index.py
 """
@@ -10,10 +10,12 @@ import sys
 from pathlib import Path
 
 SCHEMA = 1
-# Mirrors validate_plugin_id in bdgt's backend/src/plugin/service.rs.
+# Mirrors validate_plugin_id in hedjr's core/src/plugin/service.rs.
 PLUGIN_ID = re.compile(r"^[a-z0-9][a-z0-9-]{1,63}$")
 REPO_PART = re.compile(r"^[A-Za-z0-9_.-]+$")
-CORE_IDS = {"ynab-csv", "ofx", "generic-csv"}
+# The plugins bundled into hedjr, from BUNDLED in core/src/plugin/bundled.rs.
+# Update this when a core plugin is added or removed.
+CORE_IDS = {"ynab-csv", "ofx", "ing-csv-nl", "rabobank-csv-nl", "meesman-csv-nl"}
 RESERVED_IDS = {"community", "install", "updates"}
 
 errors: list[str] = []
@@ -45,7 +47,7 @@ def check_id(where: str, plugin_id: object) -> None:
     if not isinstance(plugin_id, str) or not PLUGIN_ID.match(plugin_id):
         error(f"{where}: id {plugin_id!r} must be 2-64 lower-case letters, digits and hyphens, starting with a letter or digit")
     elif plugin_id in CORE_IDS:
-        error(f"{where}: id {plugin_id!r} belongs to a core plugin that ships with bdgt")
+        error(f"{where}: id {plugin_id!r} belongs to a core plugin that ships with hedjr")
     elif plugin_id in RESERVED_IDS:
         error(f"{where}: id {plugin_id!r} is reserved")
 

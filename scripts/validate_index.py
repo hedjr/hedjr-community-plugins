@@ -15,7 +15,7 @@ PLUGIN_ID = re.compile(r"^[a-z0-9][a-z0-9-]{1,63}$")
 REPO_PART = re.compile(r"^[A-Za-z0-9_.-]+$")
 # The plugins bundled into hedjr, from BUNDLED in core/src/plugin/bundled.rs.
 # Update this when a core plugin is added or removed.
-CORE_IDS = {"ynab-csv", "ofx", "ing-csv-nl", "rabobank-csv-nl", "meesman-csv-nl"}
+CORE_IDS = {"ynab-csv", "ofx"}
 RESERVED_IDS = {"community", "install", "updates"}
 
 errors: list[str] = []

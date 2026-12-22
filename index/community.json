@@ -1,4 +1,26 @@
 {
   "schema": 1,
-  "plugins": []
+  "plugins": [
+    {
+      "id": "ing-csv-nl",
+      "name": "ING (NL) CSV",
+      "author": "hedjr",
+      "description": "Reads ING Netherlands CSV exports",
+      "repo": "jon/hedjr-plugin-ing-csv-nl"
+    },
+    {
+      "id": "meesman-csv",
+      "name": "Meesman CSV",
+      "author": "hedjr",
+      "description": "Reads Meesman transaction exports as investment trades",
+      "repo": "jon/hedjr-plugin-meesman-csv"
+    },
+    {
+      "id": "rabobank-csv-nl",
+      "name": "Rabobank (NL) CSV",
+      "author": "hedjr",
+      "description": "Reads Rabobank (Netherlands) CSV exports",
+      "repo": "jon/hedjr-plugin-rabobank-csv-nl"
+    }
+  ]
 }

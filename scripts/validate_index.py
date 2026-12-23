@@ -17,6 +17,7 @@ REPO_PART = re.compile(r"^[A-Za-z0-9_.-]+$")
 # Update this when a core plugin is added or removed.
 CORE_IDS = {"ynab-csv", "ofx"}
 RESERVED_IDS = {"community", "install", "updates"}
+KINDS = {"transactions", "trades"}
 
 errors: list[str] = []
 
@@ -58,6 +59,11 @@ def check_repo(where: str, repo: object) -> None:
         error(f"{where}: repo {repo!r} must be a Forgejo owner/repo")
 
 
+def check_kind(where: str, entry: dict) -> None:
+    if entry.get("kind") not in KINDS:
+        error(f"{where}: \"kind\" must be \"transactions\" or \"trades\"")
+
+
 def text_field(where: str, entry: dict, field: str) -> None:
     value = entry.get(field)
     if not isinstance(value, str) or not value.strip():
@@ -81,11 +87,12 @@ for i, entry in enumerate(plugins):
         continue
     for field in ("id", "name", "author", "description", "repo"):
         text_field(where, entry, field)
-    unknown = set(entry) - {"id", "name", "author", "description", "repo"}
+    unknown = set(entry) - {"id", "name", "author", "description", "repo", "kind"}
     if unknown:
         error(f"{where}: unknown fields {sorted(unknown)}")
     check_id(where, entry.get("id"))
     check_repo(where, entry.get("repo"))
+    check_kind(where, entry)
     plugin_id, repo = entry.get("id"), entry.get("repo")
     if isinstance(plugin_id, str):
         if plugin_id in listed_ids:

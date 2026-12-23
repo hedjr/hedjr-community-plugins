@@ -22,6 +22,10 @@ Follow hedjr's
 3. A maintainer downloads your newest release, loads it the way hedjr does,
    and reviews your plugin once.
 
+Every entry needs a `kind` field: `transactions` if the plugin imports bank
+transactions, `trades` if it imports investment trades. The website's Plugins
+page uses it for the card's colour, label and type filter.
+
 After it's merged, hedjr picks up new releases you tag automatically; you don't
 need another pull request.
 

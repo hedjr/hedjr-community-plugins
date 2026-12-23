@@ -7,6 +7,7 @@
 ## Checklist
 
 - [ ] The entry is added to `index/community.json`, kept sorted by `id`.
+- [ ] The entry has a `kind` field set to `transactions` or `trades`.
 - [ ] The repository is public and has a licence.
 - [ ] `hedjr-plugin.json` is on the default branch, and its `id` matches the entry.
 - [ ] Releases are tagged with the plain version (`1.0.0`) and carry `plugin.wasm`.

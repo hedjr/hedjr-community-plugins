@@ -1,13 +1,13 @@
 ## Plugin
 
-- **Id:**
+- **Id:** (your crate name without the `hedjr-plugin-` prefix)
 - **Repository:**
 - **What it imports** (bank, file format, country):
 
 ## Checklist
 
-- [ ] The entry is added to `index/community.json`, kept sorted by `id`.
-- [ ] The entry has a `kind` field set to `transactions` or `trades`.
+- [ ] The entry in `index/community.json` is complete (run `just add-plugin <id> <owner/repo>` to add it and fill in `name`, `author`, `description` and `kind`), kept sorted by `id`.
+- [ ] The crate is named `hedjr-plugin-<id>`.
 - [ ] The repository is public and has a licence.
 - [ ] `hedjr-plugin.json` is on the default branch, and its `id` matches the entry.
 - [ ] Releases are tagged with the plain version (`1.0.0`) and carry `plugin.wasm`.

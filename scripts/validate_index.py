@@ -2,12 +2,26 @@
 """Checks index/*.json against the rules hedjr servers apply.
 
 Run from the repository root: python3 scripts/validate_index.py
+
+With --partial, accepts pull-request entries that have only id and repo.
+validate.sh fills in name, author, description and kind from the loaded
+plugin, then runs this script again without --partial to require the full
+entry.
 """
 
+import argparse
 import json
 import re
 import sys
 from pathlib import Path
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument(
+    "--partial",
+    action="store_true",
+    help="accept pull-request entries with only id and repo",
+)
+args = parser.parse_args()
 
 SCHEMA = 1
 # Mirrors validate_plugin_id in hedjr's core/src/plugin/service.rs.
@@ -85,14 +99,23 @@ for i, entry in enumerate(plugins):
     if not isinstance(entry, dict):
         error(f"{where} must be an object")
         continue
-    for field in ("id", "name", "author", "description", "repo"):
-        text_field(where, entry, field)
+    if args.partial:
+        for field in ("id", "repo"):
+            text_field(where, entry, field)
+        for field in ("name", "author", "description"):
+            if field in entry:
+                text_field(where, entry, field)
+        if "kind" in entry:
+            check_kind(where, entry)
+    else:
+        for field in ("id", "name", "author", "description", "repo"):
+            text_field(where, entry, field)
+        check_kind(where, entry)
     unknown = set(entry) - {"id", "name", "author", "description", "repo", "kind"}
     if unknown:
         error(f"{where}: unknown fields {sorted(unknown)}")
     check_id(where, entry.get("id"))
     check_repo(where, entry.get("repo"))
-    check_kind(where, entry)
     plugin_id, repo = entry.get("id"), entry.get("repo")
     if isinstance(plugin_id, str):
         if plugin_id in listed_ids:

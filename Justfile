@@ -3,18 +3,14 @@
 default:
     @just --list
 
-[doc("Add a plugin to the index: fills in all fields from the loaded plugin")]
-add-plugin id repo:
-    scripts/fill-entry.sh {{id}} {{repo}}
+[doc("Check a published plugin and add it to the index, or change its address")]
+add-plugin id url:
+    scripts/fill-entry.sh {{quote(id)}} {{quote(url)}}
 
-[doc("Validate index/ changes in the working tree")]
+[doc("Validate index/, and the plugins of new or changed entries")]
 validate:
     scripts/validate.sh
 
 [doc("Remove a plugin from the index, with a reason")]
 remove-plugin id reason:
-    scripts/remove-plugin.sh {{id}} {{reason}}
-
-[doc("Refresh download counts, commit and push if changed")]
-update-stats:
-    scripts/update-stats.sh
+    scripts/remove-plugin.sh {{quote(id)}} {{quote(reason)}}

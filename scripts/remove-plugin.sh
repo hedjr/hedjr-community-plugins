@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Remove a plugin from the community index. Takes the plugin id and a reason;
 # removes the entry from index/community.json, adds it to index/removed.json
-# with the reason and today's date, and drops its download count from
-# index/stats.json. Then validates all three files.
+# with the reason and today's date. Then validates both files.
 #
 # Usage: scripts/remove-plugin.sh <id> <reason>
 #
@@ -28,11 +27,9 @@ plugin_id, reason = sys.argv[1], sys.argv[2]
 
 community_path = Path("index/community.json")
 removed_path = Path("index/removed.json")
-stats_path = Path("index/stats.json")
 
 community = json.loads(community_path.read_text(encoding="utf-8"))
 removed = json.loads(removed_path.read_text(encoding="utf-8"))
-stats = json.loads(stats_path.read_text(encoding="utf-8"))
 
 entries = community.get("plugins", [])
 entry = next((e for e in entries if e.get("id") == plugin_id), None)
@@ -52,15 +49,12 @@ removed.setdefault("removed", []).append({
     "removed_at": date.today().isoformat(),
 })
 removed["removed"].sort(key=lambda r: r.get("id", ""))
-stats.get("downloads", {}).pop(plugin_id, None)
 
-community_path.write_text(json.dumps(community, indent=2) + "\n", encoding="utf-8")
-removed_path.write_text(json.dumps(removed, indent=2) + "\n", encoding="utf-8")
-stats_path.write_text(json.dumps(stats, indent=2) + "\n", encoding="utf-8")
+community_path.write_text(json.dumps(community, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+removed_path.write_text(json.dumps(removed, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 print(f"  Removed '{plugin_id}' from community.json")
 print(f"  Added to removed.json: reason={reason!r}")
-print(f"  Dropped download count from stats.json")
 PYEOF
 
 echo "==> Validating index/"

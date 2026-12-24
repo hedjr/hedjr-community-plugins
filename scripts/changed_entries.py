@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Prints the repo of every community.json entry that is new or changed
-between two versions of the file, one per line.
+"""Prints the id and URL of every community.json entry that is new or changed
+between two versions of the file, separated by a tab, one entry per line.
 
-Usage: python3 scripts/changed_repos.py BASE_JSON HEAD_JSON
+Usage: python3 scripts/changed_entries.py BASE_JSON HEAD_JSON
 """
 
 import json
@@ -20,5 +20,5 @@ def entries(path: str) -> dict:
 
 base, head = entries(sys.argv[1]), entries(sys.argv[2])
 for plugin_id, entry in sorted(head.items()):
-    if base.get(plugin_id) != entry and isinstance(entry.get("repo"), str):
-        print(entry["repo"])
+    if base.get(plugin_id) != entry:
+        print(plugin_id, entry["url"], sep="\t")

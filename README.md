@@ -66,5 +66,6 @@ fetch needed. To check a pull request, check out its branch and run
 `just validate`.
 
 The recipes wrap scripts in `scripts/`; they need `hedjr-plugin` on your PATH,
-or a hedjr checkout at `../hedjr` (override with `HEDJR_DIR`) to build it from.
+or a checkout of [hedjr-plugin-sdk](https://github.com/hedjr/hedjr-plugin-sdk)
+at `../hedjr-plugin-sdk` (override with `HEDJR_PLUGIN_SDK_DIR`) to build it from.
 They also need `python3` and `just`.

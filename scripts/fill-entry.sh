@@ -6,14 +6,14 @@
 #
 # Usage: scripts/fill-entry.sh <id> <owner/repo>
 #
-# Uses hedjr-plugin from PATH, or builds it from the hedjr checkout in
-# HEDJR_DIR (default: ../hedjr). FORGEJO_URL overrides the server (passed on
-# to hedjr-plugin as HEDJR_PLUGIN_FORGE_URL).
+# Uses hedjr-plugin from PATH, or builds it from the hedjr-plugin-sdk checkout
+# in HEDJR_PLUGIN_SDK_DIR (default: ../hedjr-plugin-sdk). FORGEJO_URL overrides
+# the server (passed on to hedjr-plugin as HEDJR_PLUGIN_FORGE_URL).
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 FORGEJO_URL="${FORGEJO_URL:-https://forgejo.example.com}"
-HEDJR_DIR="${HEDJR_DIR:-$REPO_DIR/../hedjr}"
+HEDJR_PLUGIN_SDK_DIR="${HEDJR_PLUGIN_SDK_DIR:-$REPO_DIR/../hedjr-plugin-sdk}"
 export HEDJR_PLUGIN_FORGE_URL="${HEDJR_PLUGIN_FORGE_URL:-$FORGEJO_URL}"
 
 [[ $# -eq 2 ]] || { echo "Usage: $0 <id> <owner/repo>" >&2; exit 2; }
@@ -65,9 +65,9 @@ python3 scripts/validate_index.py --partial
 if command -v hedjr-plugin >/dev/null 2>&1; then
 	HEDJR_PLUGIN="hedjr-plugin"
 else
-	echo "==> Building hedjr-plugin from $HEDJR_DIR"
-	cargo build --quiet --release --manifest-path "$HEDJR_DIR/Cargo.toml" -p hedjr --bin hedjr-plugin
-	HEDJR_PLUGIN="${CARGO_TARGET_DIR:-$HEDJR_DIR/target}/release/hedjr-plugin"
+	echo "==> Building hedjr-plugin from $HEDJR_PLUGIN_SDK_DIR"
+	cargo build --quiet --release --manifest-path "$HEDJR_PLUGIN_SDK_DIR/Cargo.toml" -p hedjr-plugin
+	HEDJR_PLUGIN="${CARGO_TARGET_DIR:-$HEDJR_PLUGIN_SDK_DIR/target}/release/hedjr-plugin"
 fi
 
 echo "==> Loading $REPO"

@@ -72,6 +72,13 @@ just add-plugin <id> <url>         # check a plugin and add it, or change its ad
 just remove-plugin <id> <reason>   # remove a plugin, with a reason
 ```
 
+hedjr reads `index/` from the `main` branch on GitHub, so a change is live once it's
+there. hedjr 0.14 and older read an earlier copy of the index at another address, which
+is no longer updated.
+
+The [file formats](https://hedjr.com/docs/writing-plugins.html#file-formats) of the index
+and of `hedjr-plugin.json` are on the website.
+
 To check a pull request, check out its branch and run `just validate`. Then review what
 the tools can't:
 

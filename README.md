@@ -25,6 +25,8 @@ You need:
   [Open Source Initiative](https://opensource.org/licenses), stated in
   `hedjr-plugin.json`, with its text in a file such as `LICENSE`. We recommend
   `MIT OR Apache-2.0`.
+- **For a notification plugin:** only servers that it needs and that belong to the service
+  it names, and the type `secret` for every password, token or key it asks for.
 
 Then, in a fork of this repository:
 
@@ -86,6 +88,12 @@ the tools can't:
 - **The licence:** is the text in the licence file the licence in `hedjr-plugin.json`? For
   hosts other than GitHub, Forgejo and Gitea, `just validate` warns that you also have to
   check that there is a licence file.
+- **The servers** of a notification plugin, which `just validate` prints: does it need each
+  one, and does it belong to the service the plugin names? Don't list a plugin whose name
+  or server looks like that of another service.
+- **The secrets:** `just validate` also prints each setting with its type. Every password,
+  token, key or other private value has to be a `secret`. Don't list a plugin that asks for
+  one as `text`, because hedjr would store it unencrypted and show it.
 - **A takeover:** is the previous author really gone or in agreement, and is the fork's
   version higher than the last one? Otherwise existing users don't get its updates.
 

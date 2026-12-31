@@ -6,6 +6,8 @@ Usage: scripts/check_plugin.py <id> <url>
 - `hedjr-plugin check-url` downloads the latest release, checks it the way hedjr
   does when installing it, and checks that its licence is an open-source one.
 - The id in the plugin's manifest has to be the given one.
+- The servers and other settings of a plugin with network access are printed, with
+  what to check about them by hand.
 - The repository needs a licence file at its root. That's checked on GitHub,
   Forgejo and Gitea. For other hosts it prints a warning to check it by hand.
 
@@ -84,6 +86,35 @@ def root_files(url: str) -> list[str] | None:
         return None
 
 
+def shown(text: str) -> str:
+    """Text from the plugin, without anything that could change the terminal."""
+    return "".join(c if c.isprintable() else "?" for c in text)
+
+
+def print_settings(settings: list[dict]) -> None:
+    """What a plugin with network access connects to and asks for."""
+    print("  Servers it connects to:")
+    for setting in settings:
+        if setting["type"] == "server":
+            server = setting.get("default")
+            if setting.get("editable") is False:
+                text = server
+            else:
+                text = f"{server}, or one the user enters" if server else "one the user enters"
+            print(f"    {shown(text)}")
+    print("  What it asks for:")
+    for setting in settings:
+        if setting.get("editable") is not False:
+            text = f'"{setting["label"]}" ({setting["type"]})'
+            if setting.get("help"):
+                text += f': {setting["help"]}'
+            print(f"    {shown(text)}")
+    print("  CHECK BY HAND, as the README explains:")
+    print("    - Does it need every server, and does each belong to the service it names?")
+    print("    - Does its name or a server look like that of another service?")
+    print("    - Is every password, token, key or other private value a secret, and not text?")
+
+
 def main() -> None:
     if len(sys.argv) != 3:
         sys.exit(__doc__)
@@ -101,6 +132,9 @@ def main() -> None:
         print(f"WARNING: can't list the files of {url}. Check by hand that it has a licence file.", file=sys.stderr)
     elif not any(name.lower().startswith(LICENCE_NAMES) for name in files):
         fail(f"{url} has no licence file. Add the text of {plugin['license']} to the repository's root, as LICENSE")
+
+    if plugin.get("settings"):
+        print_settings(plugin["settings"])
 
     print(f"  OK: {plugin['name']} {plugin['version']} by {plugin['author']}, {plugin['kind']}, {plugin['license']}")
 
